@@ -1,0 +1,87 @@
+import re
+from typing import Dict
+from config import get_nikud_colors
+
+NIKUD_NAME_TO_CHAR = {
+    "shva": "\u05B0",
+    "hataf_segol": "\u05B1",
+    "hataf_patah": "\u05B2",
+    "hataf_kamatz": "\u05B3",
+    "hiriq": "\u05B4",
+    "tzere": "\u05B5",
+    "segol": "\u05B6",
+    "patah": "\u05B7",
+    "kamatz": "\u05B8",
+    "holam": "\u05B9",
+    "holam_haser": "\u05BA",
+    "qubutz": "\u05BB",
+    "dagesh": "\u05BC",
+    "meteg": "\u05BD",
+    "maqaf": "\u05BE",
+    "rafe": "\u05BF",
+    "paseq": "\u05C0",
+    "shin_dot": "\u05C1",
+    "sin_dot": "\u05C2",
+    "sofqpasuq": "\u05C3",
+    "kamatz_katan": "\u05C7",
+}
+
+def get_char_to_color_map() -> Dict[str, str]:
+    """Maps loaded configurations onto exact Unicode characters."""
+    colors_config = get_nikud_colors()
+    char_map = {}
+    for name, color in colors_config.items():
+        if name in NIKUD_NAME_TO_CHAR:
+            char_map[NIKUD_NAME_TO_CHAR[name]] = color
+        elif len(name) == 1 and '\u0591' <= name <= '\u05C7':
+            char_map[name] = color
+    return char_map
+
+def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color: str = "inherit") -> str:
+    consonants = re.sub(r'[\u0591-\u05C7]', '', word)
+    word_colors = {char_to_color[char] for char in word if char in char_to_color}
+            
+    if not word_colors:
+        return f'<span class="nikud-word"><span style="color: {base_text_color};">{word}</span></span>'
+        
+    sorted_colors = sorted(list(word_colors))
+    
+    html_parts = ['<span class="nikud-word">']
+    
+    # Static base layer to dictate element bounding box dimensions securely
+    html_parts.append(f'<span style="color: transparent;">{consonants}</span>')
+    
+    for i, current_color in enumerate(sorted_colors):
+        allowed_colors = set(sorted_colors[i:])
+        word_layer = ""
+        for char in word:
+            if '\u0591' <= char <= '\u05C7':
+                char_color = char_to_color.get(char)
+                if char_color in allowed_colors or char_color is None:
+                    word_layer += char
+            else:
+                word_layer += char
+                
+        html_parts.append(f'<span class="nikud-layer" style="color: {current_color};">{word_layer}</span>')
+        
+    # Top-most layer painting out text and any unmapped nikud with the base text color
+    top_word = ""
+    for char in word:
+        if '\u0591' <= char <= '\u05C7':
+            if char not in char_to_color:
+                top_word += char
+        else:
+            top_word += char
+            
+    html_parts.append(f'<span class="nikud-layer" style="color: {base_text_color};">{top_word}</span>')
+    html_parts.append('</span>')
+    
+    return "".join(html_parts)
+
+def render_text(text: str, base_text_color: str = "inherit") -> str:
+    char_to_color = get_char_to_color_map()
+    
+    # Isolate space structures (line-breaks, spaces) to prevent clipping layout issues
+    tokens = re.findall(r'\S+|\s+', text)
+    rendered_tokens = [token if token.isspace() else process_word_html(token, char_to_color, base_text_color) for token in tokens]
+    return "".join(rendered_tokens)
