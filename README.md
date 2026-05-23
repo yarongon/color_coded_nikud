@@ -26,9 +26,10 @@
 color_coded_nikud/
 ├── pyproject.toml        # Project metadata and dependencies
 ├── uv.lock               # Dependency lock file (uv)
+├── config.toml           # Application configuration (e.g., Nikud colors)
 ├── README.md             # Project documentation
 ├── research/             # Prototyping and research notebooks
-├── src/                  # Application source code (Planned)
+├── src/                  # Application source code
 └── tests/                # Unit tests (Planned)
 ```
 

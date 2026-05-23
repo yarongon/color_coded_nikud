@@ -1,0 +1,15 @@
+[nikud.colors]
+# Hebrew Nikud Colors
+kamatz = "#FF0000"     # Red
+patach = "#00FF00"     # Green
+shva = "#0000FF"       # Blue
+cholam = "#FFA500"     # Orange
+tzere = "#800080"      # Purple
+segol = "#FF00FF"      # Magenta
+hiriq = "#00FFFF"      # Cyan
+kubutz = "#A52A2A"     # Brown
+shuruk = "#FFC0CB"     # Pink
+dagesh = "#000000"     # Black
+rafe = "#808080"       # Gray
+sin_dot = "#000000"    # Black
+shin_dot = "#000000"   # Black
