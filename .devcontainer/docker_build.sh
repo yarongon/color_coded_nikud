@@ -1,0 +1,1 @@
+docker build -t color_coded_nikud:latest . -f Dockerfile

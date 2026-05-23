@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>עברית עם ניקוד צבעוני</title>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Frank Ruhl Libre', 'David Libre', 'Times New Roman', serif;
+      /* background: #fdfaf5; */
+      color: #1a1a1a;
+      padding: 3rem 2rem;
+      max-width: 800px;
+      margin: 0 auto;
+      direction: rtl;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      font-weight: 400;
+      color: #555;
+      margin-bottom: 2.5rem;
+      border-bottom: 1px solid #e0d8cc;
+      padding-bottom: 1rem;
+    }
+
+    /* ─── Core layering styles ─────────────────────────────────── */
+
+    /*
+     * .nikud-word — the positioning anchor.
+     * Must be inline-block so it sizes to the text content.
+     * position: relative lets the absolute layers stack on top.
+     */
+    .nikud-word {
+      position: relative;
+      display: inline-block;
+    }
+
+    /*
+     * .nikud-layer — every additional color layer.
+     * Sits exactly on top of the base layer via absolute positioning.
+     * white-space: nowrap prevents line-wrapping that would misalign layers.
+     */
+    .nikud-layer {
+      position: absolute;
+      top: 0;
+      right: 0;           /* use 'right' for RTL text */
+      white-space: nowrap;
+    }
+
+    /* ─── Demo layout ──────────────────────────────────────────── */
+
+    .example {
+      margin-bottom: 3rem;
+    }
+
+    .example-label {
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 0.75rem;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .text-line {
+      font-size: 4rem;
+      line-height: 2;       /* extra line-height gives nikud room to breathe */
+      direction: rtl;
+      margin-bottom: 0.5rem;
+    }
+
+    .text-line-large {
+      font-size: 5.5rem;
+      line-height: 2.2;
+    }
+
+    .explanation {
+      font-size: 0.82rem;
+      color: #999;
+      direction: ltr;
+      text-align: left;
+      margin-top: 0.25rem;
+    }
+
+    code {
+      background: #ede8df;
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      direction: ltr;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ניקוד צבעוני בעברית — שיטת השכבות</h1>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       EXAMPLE 1 — שָׁלוֹם
+       Goal: kamatz = red, shin-dot + cholam = blue, letters = black
+
+       Layer 1 (base):  consonants only, black          →  שלום
+       Layer 2 (red):   full word, kamatz group          →  שָׁלוֹם
+       Layer 3 (blue):  full word, shin-dot+cholam group →  שׁלוֹם
+
+       How it works: each layer is the FULL word.
+       Upper layers paint over lower layers for the letter glyphs,
+       but nikud marks protrude outside the letter bounding box
+       so their color shows through from whichever layer is on top.
+  ════════════════════════════════════════════════════════════ -->
+
+  <div class="example">
+    <p class="example-label">Example 1 — שָׁלוֹם &nbsp;|&nbsp; kamatz in red, shin-dot &amp; cholam in blue</p>
+
+    <div class="text-line text-line-large" dir="rtl">
+      <span class="nikud-word">
+
+        <!-- Layer 1 (bottom): consonants only, in black -->
+        <span style="color: black;">שלום</span>
+
+        <!-- Layer 2: full word in RED → kamatz (U+05B8) will show red
+             This layer also contains the shin-dot and cholam,
+             but layer 3 (blue) will paint over them. -->
+        <span class="nikud-layer" style="color: red;">שָׁלוֹם</span>
+        <span class="nikud-layer" style="color: blue;">שלוֹם</span>
+
+        <!-- Layer 3 (top): full word in BLUE → shin-dot (U+05C1) and cholam (U+05B9) show blue.
+             Note: this copy of the word has the kamatz REMOVED (שׁ not שָׁ),
+             so the red kamatz from layer 2 remains visible underneath. -->
+        <span class="nikud-layer" style="color: black;">שׁלום</span>
+
+      </span>
+    </div>
+    <p class="explanation">
+      Layer 1: <code>שלום</code> (no nikud, black) &nbsp;·&nbsp;
+      Layer 2: <code>שָׁלוֹם</code> (full word, red) &nbsp;·&nbsp;
+      Layer 3: <code>שׁלוֹם</code> (no kamatz, blue on top)
+    </p>
+  </div>
+
+
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       KEY RULES (as HTML comments, also shown on page)
+  ════════════════════════════════════════════════════════════ -->
+
+  <div style="border-top: 1px solid #e0d8cc; padding-top: 1.5rem; margin-top: 1rem;">
+    <p style="font-size: 0.85rem; color: #888; direction: ltr; text-align: left; line-height: 1.9;">
+      <strong>Rules for the layering technique:</strong><br>
+      1. The base layer contains <strong>consonants only</strong> (strip all nikud) — sets letter color.<br>
+      2. Each additional layer is the <strong>full word</strong> (consonants + nikud) in one color.<br>
+      3. Use <code>position: relative</code> on the wrapper and <code>position: absolute; top:0; right:0</code> on upper layers.<br>
+      4. Upper layers paint <strong>over</strong> lower layers for letter glyphs; nikud that protrude outside the letter bounding box show their layer's color.<br>
+      5. To have two nikud colors: use 3 layers. The top layer omits the nikud you want to remain the lower layer's color.<br>
+      6. Always use <code>line-height: 2</code> or more — nikud need vertical space or they clip.<br>
+      7. Use a Hebrew font with good nikud support: Frank Ruhl Libre, David Libre, SBL Hebrew, Ezra SIL.
+    </p>
+  </div>
+
+</body>
+</html>
