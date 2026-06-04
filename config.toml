@@ -1,17 +1,21 @@
 [nikud.colors]
 # Vowels
-kamatz = "red"
-patah = "red"
-hataf_patah = "red"
+kamatz = "#E0B0FF"
+patah = "#E0B0FF"
+hataf_patah = "#E0B0FF"
 
-tzere = "blue"
-segol = "blue"
-hataf_segol = "blue"
+tzere = "red"
+segol = "red"
+hataf_segol = "red"
+
+segol_yud = "grey"
 
 hiriq = "green"
+hiriq_yud = "green"
 holam = "orange"
 holam_haser = "orange"
-qubutz = "purple"
+qubutz = "blue"
+shuruk = "blue"
 
 # Other diacritics
-shin_dot = "blue"
+shin_dot = "black"
