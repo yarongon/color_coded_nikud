@@ -46,42 +46,26 @@ def main():
         </style>
     """, unsafe_allow_html=True)
 
-    text_input = st.text_area("Enter plain Hebrew text or text with Nikud:", height=150)
-
-    col1, col2 = st.columns(2)
+    # Embed Nakdan iframe
+    st.subheader("📝 Use Nakdan Vocalization Tool, or enter text with nikud bellow.")
+    st.markdown(
+        """
+        <iframe src="https://nakdan.dicta.org.il/" width="100%" height="550" style="border: 1px solid #e0d8cc; border-radius: 8px;"></iframe>
+        """,
+        unsafe_allow_html=True
+    )
     
-    if col1.button("✨ Generate Nikud (Dicta API)"):
-        if text_input.strip():
-            with st.spinner("Fetching nikud..."):
-                vocalized = get_nikud_from_dicta(text_input)
-                st.session_state["vocalized_text"] = vocalized
-                st.rerun()
+    st.markdown("**Copy the text from above and paste it below, or paste text from other site/document:**")
+    text_input = st.text_area("Paste text from Nakdan:", height=150, key="text_input")
 
-    # if col2.button("🛠️ Process Manual Input"):
-    #     if text_input.strip():
-    #         st.session_state["vocalized_text"] = text_input
-    #         st.rerun()
+    if st.button("✨ Render Vocalized Text"):
+        if text_input.strip():
+            st.session_state["vocalized_text"] = text_input
 
     if "vocalized_text" in st.session_state:
-        st.subheader("Edit & Review Nikud")
-        
-        with st.form("edit_form"):
-            edited_text = st.text_area(
-                "Refine the generated nikud:", 
-                value=st.session_state["vocalized_text"],
-                height=150
-            )
-            submit_edits = st.form_submit_button("Render Colors")
-            
-        if submit_edits:
-            st.session_state["vocalized_text"] = edited_text
-            
         st.subheader("Final Color-Coded Output")
         rendered_html = render_text(st.session_state["vocalized_text"], base_text_color="#1a1a1a")
         st.markdown(f'<div class="hebrew-container">{rendered_html}</div>', unsafe_allow_html=True)
         
-        st.markdown("### Export")
-        st.code(st.session_state["vocalized_text"], language="text")
-
 if __name__ == "__main__":
     main()
