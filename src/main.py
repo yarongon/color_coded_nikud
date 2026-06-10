@@ -21,12 +21,12 @@ def main():
     }        
         .hebrew-container {
             font-family: 'Frank Ruhl Libre', 'David Libre', 'Times New Roman', serif;
-            font-size: 3.5rem;
+            font-size: 5rem;
             line-height: 2.5;
             direction: rtl;
             text-align: right;
             padding: 2rem;
-            background-color: #fdfaf5;
+            background-color: white;
             color: #1a1a1a;
             border-radius: 8px;
             margin-top: 1rem;
@@ -36,6 +36,7 @@ def main():
         .nikud-word {
             position: relative;
             display: inline-block;
+            # font-weight: bold;
         }
         .nikud-layer {
             position: absolute;

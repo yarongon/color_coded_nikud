@@ -4,18 +4,18 @@ kamatz = "#E0B0FF"
 patah = "#E0B0FF"
 hataf_patah = "#E0B0FF"
 
-tzere = "red"
-segol = "red"
-hataf_segol = "red"
+tzere = "#E31C21"
+segol = "#E31C21"
+hataf_segol = "#E31C21"
 
-segol_yud = "grey"
+segol_yud = "#BBBBBB"
 
-hiriq = "green"
-hiriq_yud = "green"
-holam = "orange"
-holam_haser = "orange"
-qubutz = "blue"
-shuruk = "blue"
+hiriq = "#2ECC71"
+hiriq_yud = "#2ECC71"
+holam = "#FF8800"
+holam_haser = "#FF8800"
+qubutz = "#0066EE"
+shuruk = "#0066EE"
 
 # Other diacritics
 shin_dot = "black"
