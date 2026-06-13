@@ -38,8 +38,19 @@ def get_char_to_color_map() -> Dict[str, str]:
     return char_map
 
 def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color: str = "inherit") -> str:
-    consonants = re.sub(r'[\u0591-\u05C7]', '', word)
-    word_colors = {char_to_color[char] for char in word if char in char_to_color}
+    consonants = re.sub(r'[\u0591-\u05C7]', '', word) # Te'amim, niqqud, etc.
+    
+    def get_color(char: str, index: int) -> str | None:
+        if char not in char_to_color:
+            return None
+        if char == "\u05B0":  # shva
+            letters_before = len(re.findall(r'[\u05D0-\u05EA]', word[:index]))
+            if letters_before > 1:
+                return None
+        return char_to_color[char]
+
+    word_colors = {get_color(char, i) for i, char in enumerate(word)}
+    word_colors.discard(None)
             
     if not word_colors:
         return f'<span class="nikud-word"><span style="color: {base_text_color};">{word}</span></span>'
@@ -54,9 +65,9 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
     for i, current_color in enumerate(sorted_colors):
         allowed_colors = set(sorted_colors[i:])
         word_layer = ""
-        for char in word:
+        for index, char in enumerate(word):
             if '\u0591' <= char <= '\u05C7':
-                char_color = char_to_color.get(char)
+                char_color = get_color(char, index)
                 if char_color in allowed_colors or char_color is None:
                     word_layer += char
             else:
@@ -66,9 +77,9 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
         
     # Top-most layer painting out text and any unmapped nikud with the base text color
     top_word = ""
-    for char in word:
+    for index, char in enumerate(word):
         if '\u0591' <= char <= '\u05C7':
-            if char not in char_to_color:
+            if get_color(char, index) is None:
                 top_word += char
         else:
             top_word += char
