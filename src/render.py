@@ -37,11 +37,17 @@ def get_char_to_color_map() -> Dict[str, str]:
             char_map[name] = color
     return char_map
 
+# Regex matching Hebrew combining marks (Te'amim, Nikud)
+# Excludes spacing characters like Maqaf (\u05BE), Paseq (\u05C0), Sof Pasuq (\u05C3), Nun Hafukha (\u05C6)
+COMBINING_MARKS_RE = re.compile(r'[\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7]')
+
 def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color: str = "inherit") -> str:
-    consonants = re.sub(r'[\u0591-\u05C7]', '', word) # Te'amim, niqqud, etc.
+    consonants = COMBINING_MARKS_RE.sub('', word) # Te'amim, niqqud, etc.
     
     def get_color(char: str, index: int) -> str | None:
         if char not in char_to_color:
+            return None
+        if not COMBINING_MARKS_RE.match(char):
             return None
         if char == "\u05B0":  # shva
             letters_before = len(re.findall(r'[\u05D0-\u05EA]', word[:index]))
@@ -66,7 +72,7 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
         allowed_colors = set(sorted_colors[i:])
         word_layer = ""
         for index, char in enumerate(word):
-            if '\u0591' <= char <= '\u05C7':
+            if COMBINING_MARKS_RE.match(char):
                 char_color = get_color(char, index)
                 if char_color in allowed_colors or char_color is None:
                     word_layer += char
@@ -78,7 +84,7 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
     # Top-most layer painting out text and any unmapped nikud with the base text color
     top_word = ""
     for index, char in enumerate(word):
-        if '\u0591' <= char <= '\u05C7':
+        if COMBINING_MARKS_RE.match(char):
             if get_color(char, index) is None:
                 top_word += char
         else:
