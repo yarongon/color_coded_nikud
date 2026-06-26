@@ -5,6 +5,7 @@ patah = "#E0B0FF"
 hataf_patah = "#E0B0FF"
 
 tzere = "#E31C21"
+tzere_before_yod = "gray"
 segol = "#E31C21"
 hataf_segol = "#E31C21"
 shva = "#E31C21"
@@ -13,8 +14,8 @@ segol_yud = "#BBBBBB"
 
 hiriq = "#2ECC71"
 hiriq_yud = "#2ECC71"
-holam = "#FF8800"
-holam_haser = "#FF8800"
+holam = "#FDAE44"
+holam_haser = "#FDAE44"
 qubutz = "#0066EE"
 shuruk = "#0066EE"
 

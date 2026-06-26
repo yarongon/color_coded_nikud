@@ -15,6 +15,7 @@ NIKUD_NAME_TO_CHAR = {
     "holam": "\u05B9",
     "holam_haser": "\u05BA",
     "qubutz": "\u05BB",
+    # "shuruk": "\u05BC", # Same as dagesh, but contextually a vowel
     "dagesh": "\u05BC",
     "meteg": "\u05BD",
     "maqaf": "\u05BE",
@@ -26,6 +27,11 @@ NIKUD_NAME_TO_CHAR = {
     "kamatz_katan": "\u05C7",
 }
 
+# Unicode for Vav
+VAV = "\u05D5"
+YOD = "\u05D9"
+DAGESH_SHURUK = "\u05BC"
+
 def get_char_to_color_map() -> Dict[str, str]:
     """Maps loaded configurations onto exact Unicode characters."""
     colors_config = get_nikud_colors()
@@ -33,7 +39,12 @@ def get_char_to_color_map() -> Dict[str, str]:
     for name, color in colors_config.items():
         if name in NIKUD_NAME_TO_CHAR:
             char_map[NIKUD_NAME_TO_CHAR[name]] = color
-        elif len(name) == 1 and '\u0591' <= name <= '\u05C7':
+        # Special handling for shuruk, as it shares a character with dagesh
+        if name == "shuruk":
+            char_map["shuruk"] = color
+        if name == "tzere_before_yod":
+            char_map["tzere_before_yod"] = color
+        elif len(name) == 1 and "\u0591" <= name <= "\u05C7":
             char_map[name] = color
     return char_map
 
@@ -45,15 +56,31 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
     consonants = COMBINING_MARKS_RE.sub('', word) # Te'amim, niqqud, etc.
     
     def get_color(char: str, index: int) -> str | None:
-        if char not in char_to_color:
-            return None
         if not COMBINING_MARKS_RE.match(char):
             return None
+
+        # Dagesh/Shuruk contextual coloring
+        if char == DAGESH_SHURUK and "shuruk" in char_to_color:
+            # It's a shuruk if it follows a Vav
+            if index > 0 and word[index - 1] == VAV:
+                return char_to_color["shuruk"]
+            return None
+
+        # Tzere contextual coloring
+        if char == NIKUD_NAME_TO_CHAR["tzere"] and "tzere_before_yod" in char_to_color:
+            # Check subsequent characters for a Yod before the next consonant
+            next_char_index = index + 1
+            while next_char_index < len(word) and COMBINING_MARKS_RE.match(word[next_char_index]):
+                next_char_index += 1
+            
+            if next_char_index < len(word) and word[next_char_index] == YOD:
+                return char_to_color["tzere_before_yod"]
+
         if char == "\u05B0":  # shva
             letters_before = len(re.findall(r'[\u05D0-\u05EA]', word[:index]))
             if letters_before > 1:
                 return None
-        return char_to_color[char]
+        return char_to_color.get(char)
 
     word_colors = {get_color(char, i) for i, char in enumerate(word)}
     word_colors.discard(None)
