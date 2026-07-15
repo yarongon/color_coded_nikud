@@ -5,7 +5,7 @@ patah = "#E0B0FF"
 hataf_patah = "#E0B0FF"
 
 tzere = "#E31C21"
-tzere_before_yod = "gray"
+tzere_before_yod = "#BBBBBB"
 segol = "#E31C21"
 hataf_segol = "#E31C21"
 shva = "#E31C21"
