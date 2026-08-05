@@ -82,9 +82,12 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
                 return None
         return char_to_color.get(char)
 
-    word_colors = {get_color(char, i) for i, char in enumerate(word)}
-    word_colors.discard(None)
-            
+    if word != "יְהוָה":
+        word_colors = {get_color(char, i) for i, char in enumerate(word)}
+        word_colors.discard(None)
+    else:
+        word_colors = None
+                    
     if not word_colors:
         return f'<span class="nikud-word"><span style="color: {base_text_color};">{word}</span></span>'
         
