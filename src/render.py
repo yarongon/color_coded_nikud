@@ -110,17 +110,61 @@ def process_word_html(word: str, char_to_color: Dict[str, str], base_text_color:
                 word_layer += char
                 
         html_parts.append(f'<span class="nikud-layer" style="color: {current_color};">{word_layer}</span>')
-        
-    # Top-most layer painting out text and any unmapped nikud with the base text color
-    top_word = ""
+
+    # Top-most layer: paints consonants and uncolored nikud.
+    # This layer is segmented to allow for special coloring, e.g., Vav with Shuruk/Cholam.
+    vavs_to_colorize = {}  # Map from Vav index to color
+
+    # Handle Shuruk
+    shuruk_color = char_to_color.get("shuruk")
+    if shuruk_color and shuruk_color in word_colors:
+        for index, char in enumerate(word):
+            if char == DAGESH_SHURUK and get_color(char, index) == shuruk_color:
+                if index > 0 and word[index - 1] == VAV:
+                    vavs_to_colorize[index - 1] = shuruk_color
+
+    # Handle Cholam & Cholam Haser
+    for nikud_name in ["holam", "holam_haser"]:
+        nikud_char = NIKUD_NAME_TO_CHAR.get(nikud_name)
+        nikud_color = char_to_color.get(nikud_char) if nikud_char else None
+        if nikud_char and nikud_color and nikud_color in word_colors:
+            for index, char in enumerate(word):
+                if char == nikud_char:
+                    if index > 0 and word[index - 1] == VAV:
+                        vavs_to_colorize[index - 1] = nikud_color
+
+    top_layer_parts = []
+    current_segment = ""
+    current_color = None
+
     for index, char in enumerate(word):
+        char_to_add = None
+        color_for_char = base_text_color
+
         if COMBINING_MARKS_RE.match(char):
             if get_color(char, index) is None:
-                top_word += char
-        else:
-            top_word += char
-            
-    html_parts.append(f'<span class="nikud-layer" style="color: {base_text_color};">{top_word}</span>')
+                char_to_add = char
+        else:  # Consonant
+            char_to_add = char
+            if index in vavs_to_colorize:
+                color_for_char = vavs_to_colorize[index]
+        
+        if char_to_add:
+            if current_color is None:
+                current_color = color_for_char
+
+            if color_for_char != current_color:
+                if current_segment:
+                    top_layer_parts.append(f'<span style="color: {current_color};">{current_segment}</span>')
+                current_segment = char_to_add
+                current_color = color_for_char
+            else:
+                current_segment += char_to_add
+    
+    if current_segment:
+        top_layer_parts.append(f'<span style="color: {current_color};">{current_segment}</span>')
+
+    html_parts.append(f'<span class="nikud-layer">{"".join(top_layer_parts)}</span>')
     html_parts.append('</span>')
     
     return "".join(html_parts)
